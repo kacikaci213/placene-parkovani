@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Falešný QR kód na parkovacím automatu</title>
+<style>
+:root{--bg:#f0f2f5;--card:#fff;--tx:#1b1f24;--mut:#667;--ac:#2563eb;--bd:#dde1e6;--bad:#c62828;--ok:#2e7d32;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1c2128;--tx:#e8eaed;--mut:#9aa4b0;--ac:#5b8def;--bd:#2f3640;--bad:#ef6b6b;--ok:#5fc46a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0 0 4px}
+.sub{color:var(--mut);font-size:.9rem;margin:0 0 14px}
+.auto{background:#2b3440;color:#fff;border-radius:14px;padding:14px;text-align:center;border:4px solid #46525f}
+.auto h2{margin:0;font-size:1.1rem;letter-spacing:.5px}
+.auto small{color:#b8c2cc}
+.qrbox{position:relative;background:#fff;color:#111;border-radius:8px;margin:12px auto;width:230px;padding:10px;transition:transform .2s}
+.qrbox svg{width:100%;height:auto;display:block}
+.qrbox.st{transform:rotate(-1.6deg);box-shadow:2px 3px 6px rgba(0,0,0,.45)}
+.qrbox p{margin:6px 0 0;font-size:.75rem;font-weight:600}
+.curl{position:absolute;right:0;bottom:0;width:26px;height:26px;background:linear-gradient(135deg,transparent 50%,#d9dde2 50%);border-radius:0 0 8px 0}
+.hint{font-size:.8rem;color:#b8c2cc;margin-top:6px}
+.row{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600;cursor:pointer;text-align:center;text-decoration:none;display:block}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.phone{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:14px}
+.url{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:.85rem;overflow-wrap:anywhere;margin-bottom:10px}
+.fld{border:1px dashed var(--bd);border-radius:8px;padding:8px 10px;color:var(--mut);margin-top:8px}
+.alert{color:var(--bad);font-weight:700;margin:6px 0}
+.lb{display:block;font-size:.8rem;color:var(--mut);margin:8px 0 3px}
+.phone input{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:9px 10px}
+.two{display:flex;gap:10px}
+.two>div{flex:1}
+.wn{color:var(--bad);font-size:.85rem;margin-top:8px;min-height:1px}
+.fn{font-size:.78rem;color:var(--mut);margin-top:8px}
+.ban{border-radius:12px;padding:14px;color:#fff;margin-bottom:14px}
+.ban h2{margin:0 0 4px;font-size:1.25rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:14px}
+.card h3{font-size:1.02rem;margin:0 0 8px}
+.card ol,.card ul{margin:0;padding-left:20px}
+.card li{margin-bottom:6px;font-size:.92rem}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const $=id=>document.getElementById(id);
+const app=$("app");
+let view="scene",peeled=false;
+function qr(seed){
+ const n=25,c=8;let s=seed*9301+49297,o="";
+ const fin=(x,y)=>{const inF=(a,b)=>x>=a&&x<a+7&&y>=b&&y<b+7;return inF(0,0)||inF(n-7,0)||inF(0,n-7)};
+ const finOn=(x,y)=>{const f=(a,b)=>{const dx=x-a,dy=y-b;if(dx<0||dy<0||dx>6||dy>6)return null;return dx==0||dx==6||dy==0||dy==6||(dx>=2&&dx<=4&&dy>=2&&dy<=4)};return f(0,0)??f(n-7,0)??f(0,n-7)};
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  s=(s*1103515245+12345)&0x7fffffff;
+  const on=fin(x,y)?finOn(x,y):(s>>8)%2===0;
+  if(on)o+=`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}"/>`;
+ }
+ return `<svg viewBox="0 0 ${n*c} ${n*c}" fill="#111" aria-label="Ukázkový QR kód (nefunkční)">${o}</svg>`;
+}
+function scene(){
+ return `<h1>Zaplať za parkování</h1><p class="sub">Stojíš u parkovacího automatu ve smyšleném městě Vzorov. Chceš zaplatit přes QR kód. Dávej pozor, co vidíš.</p>
+<div class="auto"><h2>PARKOVÁNÍ · Město Vzorov</h2><small>Zóna A · 40 Kč za hodinu</small>
+<div class="qrbox${peeled?"":" st"}">${qr(peeled?3:7)}${peeled?`<p>Oficiální platba: parkovani-mesto.example</p>`:`<p>Zaplať QR kódem rychle a bez mincí!</p><div class="curl"></div>`}</div>
+<div class="hint">${peeled?"Pod nálepkou byl původní kód města.":"Kód je na samolepce, jeden okraj je zahnutý."}</div></div>
+<div class="row">${peeled?"":`<button class="btn" id="peel" type="button">✂️ Odlepit nálepku</button>`}<button class="btn p" id="scan" type="button">📱 Naskenovat kód</button></div>`;
+}
+function phone(){
+ if(peeled)return `<div class="phone"><div class="url">🔒 parkovani-mesto.example</div><b>Platba parkování · Město Vzorov</b><p>Vyber zónu A a zadej SPZ svého auta.</p></div>
+<div class="card"><h3>✅ Správně!</h3><p>Tohle je původní kód města. Vede na oficiální adresu, kterou najdeš i na automatu a v oficiální aplikaci. Podvodnou nálepku jsi odhalil/a dřív, než jsi zaplatil/a.</p></div>${flags()}<div class="row"><button class="btn p" id="retry" type="button">Zkusit znovu</button></div>`;
+ return `<div class="phone"><div class="url">⚠️ parkovani-platba-rychle.example/zaplat</div>
+<b>Platba parkování</b><div class="alert">Zaplať do 5 minut, jinak ti hrozí pokuta 1 500 Kč!</div>
+<div>K platbě: 120 Kč</div><label class="lb" for="cn">Číslo karty</label><input id="cn" maxlength="24" placeholder="1234 5678 9012 3456" autocomplete="off"><div class="two"><div><label class="lb" for="ex">Platnost</label><input id="ex" maxlength="5" placeholder="12/29" autocomplete="off"></div><div><label class="lb" for="cv">CVV</label><input id="cv" maxlength="6" placeholder="123" autocomplete="off"></div></div><div class="wn" id="wn"></div><div class="fn">Cvičná stránka: nic, co sem napíšeš, se nikam neodešle ani neuloží. Skutečné údaje o kartě nepiš.</div>
+<div class="row"><button class="btn p" id="go" type="button">Pokračovat k platbě</button></div></div>
+<div class="row"><button class="btn" id="back" type="button">← Zpět k automatu</button></div>`;
+}
+function flags(){
+ return `<div class="card"><h3>Podle čeho šel podvod poznat</h3><ol>
+<li><b>Samolepka přes původní kód.</b> Podvodníci přelepují skutečné kódy vlastními.</li>
+<li><b>Jiná adresa.</b> Oficiální je „parkovani-mesto“, podvodná „parkovani-platba-rychle“.</li>
+<li><b>Tlak na čas a výhrůžka pokutou.</b> Má tě donutit jednat bez přemýšlení.</li>
+<li><b>Chtějí celé údaje o kartě včetně CVV.</b> Skutečná platba obvykle vede přes bankovní bránu nebo aplikaci.</li>
+<li><b>Samolepka vypadá jako přidaná.</b> Nakřivo, se zahnutým okrajem a s jiným textem.</li></ol></div>
+<div class="card"><h3>Co udělat v praxi</h3><ul><li>Zkontroluj, jestli QR kód není přelepený.</li><li>Před platbou si přečti celou adresu, ne jen začátek.</li><li>Používej oficiální aplikaci města nebo zaplať přímo na automatu.</li><li>Nikdy nezadávej údaje o kartě přes odkaz z nálepky.</li><li>Podezřelý kód nahlas správci parkování nebo policii.</li></ul></div>`;
+}
+function result(){
+ return `<div class="ban" style="background:var(--bad)"><h2>Právě jsi naletěl/a podvodu 😉</h2><div>Neboj, byl to cvičný příklad. Žádné údaje se nikam neodeslaly a nic jsi nezaplatil/a. Kdyby to byl skutečný podvodník, měl by teď údaje z tvé karty a mohl by z ní strhávat peníze.</div></div>${flags()}<div class="row"><button class="btn p" id="retry" type="button">Zkusit znovu</button></div>`;
+}
+function render(){
+ app.innerHTML=view==="scene"?scene():view==="phone"?phone():result();
+ window.scrollTo(0,0);
+}
+const luhn=d=>{let s=0,a=false;for(let i=d.length-1;i>=0;i--){let n=+d[i];if(a){n*=2;if(n>9)n-=9}s+=n;a=!a}return s%10===0};
+document.addEventListener("click",e=>{
+ const id=e.target.id;
+ if(id==="peel"){peeled=true;render()}
+ else if(id==="scan"){view="phone";render()}
+ else if(id==="back"){view="scene";render()}
+ else if(id==="go"){
+  const d=($("cn").value||"").replace(/\D/g,"");
+  if(d.length>=13&&luhn(d)){$("cn").value="";$("wn").textContent="⚠️ Tohle vypadá jako skutečné číslo karty. Nepiš ho sem, ani když je stránka jen cvičná. Použij vymyšlené údaje, třeba 1234 5678 9012 3456.";return}
+  view="result";render()}
+ else if(id==="retry"){view="scene";peeled=false;render()}
+});
+render();
+</script>
+</body>
+</html>
